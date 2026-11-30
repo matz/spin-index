@@ -1,0 +1,12 @@
+name = "spinel-mysql"
+repo = "https://github.com/saeki-mototsune/spinel-mysql"
+
+[[release]]
+version = "0.1.0"
+ref = "300ab3c4eefe27fa0422fd6fa427e2d1d2ff55d2"
+
+[[probe]]
+version = "0.1.0"
+spinel = "86421ea5"
+result = "pass"
+date = "2026-11-30"
