@@ -1,0 +1,12 @@
+name = "spinel-telemetry"
+repo = "https://github.com/saeki-mototsune/spinel-telemetry"
+
+[[release]]
+version = "0.1.0"
+ref = "58921a8efd08417520da4ca5a3fa1f1c8e1c5b84"
+
+[[probe]]
+version = "0.1.0"
+spinel = "86421ea5"
+result = "pass"
+date = "2026-12-06"
