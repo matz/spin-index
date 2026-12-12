@@ -1,0 +1,12 @@
+name = "xlsx"
+repo = "https://github.com/ken3ypa/spinel-xlsx"
+
+[[release]]
+version = "0.1.0"
+ref = "d9a556d6c438c5769674108a0733133715e9e145"
+
+[[probe]]
+version = "0.1.0"
+spinel = "4e3d1a2b4"
+result = "pass"
+date = "2026-12-12"
