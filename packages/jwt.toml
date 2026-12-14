@@ -1,0 +1,12 @@
+name = "jwt"
+repo = "https://github.com/ken3ypa/spinel-jwt"
+
+[[release]]
+version = "0.1.0"
+ref = "fac328731321c67e4a5e2fce5ccbaa9b2cf5845a"
+
+[[probe]]
+version = "0.1.0"
+spinel = "4e3d1a2b4"
+result = "pass"
+date = "2026-12-12"
