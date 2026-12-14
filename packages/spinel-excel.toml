@@ -1,0 +1,12 @@
+name = "spinel-excel"
+repo = "https://github.com/team-milestone-alfonso/spinel-excel"
+
+[[release]]
+version = "0.2.0"
+ref = "f2766a81054fe9e7690f7b056f2023f7c6204e9d"
+
+[[probe]]
+version = "0.2.0"
+spinel = "c0502112"
+result = "pass"
+date = "2026-12-14"
