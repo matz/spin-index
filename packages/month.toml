@@ -1,0 +1,12 @@
+name = "month"
+repo = "https://github.com/readysteady/month"
+
+[[release]]
+version = "3.0.0"
+ref = "18483339e0e151d085821fac6b9ef81bd6d736a9"
+
+[[probe]]
+version = "3.0.0"
+spinel = "3a11e4fc65"
+result = "pass"
+date = "2026-12-14"
