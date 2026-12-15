@@ -1,0 +1,12 @@
+name = "percentage"
+repo = "https://github.com/readysteady/percentage"
+
+[[release]]
+version = "2.3.1"
+ref = "c4640638a180da36c2acc0633074fc4fcdef484a"
+
+[[probe]]
+version = "2.3.1"
+spinel = "3a11e4fc65"
+result = "pass"
+date = "2026-12-14"
