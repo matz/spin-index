@@ -20,3 +20,13 @@ version = "0.3.0"
 spinel = "86421ea5"
 result = "pass"
 date = "2026-11-30"
+
+[[release]]
+version = "0.4.0"
+ref = "fa86df9b30110d3ea65980b842a0ee6b3bf6e7ff"
+
+[[probe]]
+version = "0.4.0"
+spinel = "86421ea5"
+result = "pass"
+date = "2026-12-20"
