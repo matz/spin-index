@@ -1,0 +1,12 @@
+name = "mcp"
+repo = "https://github.com/saeki-mototsune/spinel-mcp"
+
+[[release]]
+version = "0.1.0"
+ref = "58547ae20f584220bd6a97bcb5450c8938f3ce56"
+
+[[probe]]
+version = "0.1.0"
+spinel = "355f03cb3c"
+result = "pass"
+date = "2026-12-22"
