@@ -1,0 +1,12 @@
+name = "spinel-oauth-line"
+repo = "https://github.com/saeki-mototsune/spinel-oauth-line"
+
+[[release]]
+version = "0.1.0"
+ref = "d644c9f3147cab6a09882a99e2ca939611dfd428"
+
+[[probe]]
+version = "0.1.0"
+spinel = "fc782a4d42"
+result = "pass"
+date = "2026-12-25"
