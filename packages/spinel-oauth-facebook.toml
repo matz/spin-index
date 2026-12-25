@@ -1,0 +1,12 @@
+name = "spinel-oauth-facebook"
+repo = "https://github.com/saeki-mototsune/spinel-oauth-facebook"
+
+[[release]]
+version = "0.1.0"
+ref = "a0b12a5c7bd943c37c6799d295b3933f6676b873"
+
+[[probe]]
+version = "0.1.0"
+spinel = "fc782a4d42"
+result = "pass"
+date = "2026-12-25"
