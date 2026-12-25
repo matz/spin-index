@@ -1,0 +1,12 @@
+name = "spinel-oauth-x"
+repo = "https://github.com/saeki-mototsune/spinel-oauth-x"
+
+[[release]]
+version = "0.1.0"
+ref = "cf7ef923ba093177456f314cb8c1ffdad9c4da4a"
+
+[[probe]]
+version = "0.1.0"
+spinel = "fc782a4d42"
+result = "pass"
+date = "2026-12-25"
