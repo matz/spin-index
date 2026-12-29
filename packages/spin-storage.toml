@@ -1,0 +1,6 @@
+name = "spin-storage"
+repo = "https://github.com/rubyspins/spin-storage"
+
+[[release]]
+version = "0.4.1"
+ref = "e2c8f6ba43f266e34805eefe56ee6a404ba5c3e3"
