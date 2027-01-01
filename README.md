@@ -30,3 +30,9 @@ ref = "a94a8fe5ccb19ba61c4c0873d391e987982fbbd3"  # full commit SHA in `repo`
 Open a pull request adding or updating `packages/<name>.toml`. Each release's
 `ref` must be a full commit SHA reachable in `repo` whose tree contains a
 `spin.toml` with the matching `version`.
+
+The pull request's author must own `repo`, or be a **public** member of the
+organization that owns it. The `Check repo owner` workflow verifies this; GitHub
+does not reveal private memberships to it, so
+[make yours public](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-your-membership-in-organizations/publicizing-or-hiding-organization-membership)
+or ask a maintainer to review the pull request by hand.
