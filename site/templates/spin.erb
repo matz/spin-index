@@ -1,0 +1,59 @@
+<h1 class="title"><%=h spin.name %> <span class="version"><%=h spin.latest.version %></span></h1>
+<div class="command">
+<code id="command">spin add <%=h spin.name %> <span>--version <%=h %("#{spin.constraint}") %></span></code>
+<button type="button" id="copy" hidden>Copy</button>
+<span id="copied" class="sr-only" role="status"></span>
+</div>
+<%- if details[:description] -%>
+<p class="lead"><%=h details[:description] %></p>
+<%- end -%>
+<dl class="facts">
+<div><dt>Repository</dt><dd><%= link(spin.repo, spin.repo.delete_prefix("https://")) %></dd></div>
+<%- if details[:license] -%>
+<div><dt>License</dt><dd><%=h details[:license] %></dd></div>
+<%- end -%>
+</dl>
+<div class="columns">
+<aside>
+<section aria-labelledby="versions">
+<h2 id="versions">Versions</h2>
+<ol class="versions">
+<%- spin.releases.each do |release| -%>
+<li>
+<p><strong class="version"><%=h release.version %></strong> <span class="ref">commit <%= commit(spin, release) %></span></p>
+<%- release.probes.each do |probe| -%>
+<p class="record"><%= result(probe) %> <%= date(probe) %><% if probe.spinel %> <span class="ref">spinel <%= spinel_build(probe) %></span><% end %></p>
+<%- if probe.detail -%>
+<p class="detail"><%=h probe.detail %></p>
+<%- end -%>
+<%- end -%>
+<%- if release.probes.empty? -%>
+<p class="none">No probe recorded</p>
+<%- end -%>
+</li>
+<%- end -%>
+</ol>
+</section>
+<section aria-labelledby="dependencies">
+<h2 id="dependencies">Dependencies</h2>
+<%- if details[:dependencies].nil? -%>
+<p class="none">Not available</p>
+<%- elsif details[:dependencies].empty? -%>
+<p class="none">None</p>
+<%- else -%>
+<ul class="dependencies">
+<%- details[:dependencies].each do |name, constraint| -%>
+<li><%= dependency(name) %> <span><%=h constraint %></span></li>
+<%- end -%>
+</ul>
+<%- end -%>
+</section>
+</aside>
+<section class="readme" aria-label="README">
+<%- if details[:readme_html] -%>
+<%= details[:readme_html] %>
+<%- else -%>
+<p class="none">README is not available here. Look in the repository: <%= link(spin.repo, spin.repo.delete_prefix("https://")) %></p>
+<%- end -%>
+</section>
+</div>

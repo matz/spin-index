@@ -5,6 +5,12 @@ from package names to their repositories and releases. There is no registry
 server; `spin` clones this repo into its cache and resolves
 `[dependencies] name = "constraint"` entries against it.
 
+## Browsing
+
+<https://matz.github.io/spin-index/> lists every registered spin. It is built
+from this repo on each push to `main`; to build it yourself, run
+`ruby site/build.rb --offline` and serve `site/_out/`.
+
 ## Format
 
 One TOML file per package, `packages/<name>.toml`:

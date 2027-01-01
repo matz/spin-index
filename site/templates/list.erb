@@ -1,0 +1,34 @@
+<h1 class="sr-only">Spins registered in spin-index</h1>
+<div class="search" id="controls" hidden>
+<label for="q">Search spins</label>
+<input id="q" type="search" placeholder="Name, owner or description" autocomplete="off" autocapitalize="none" spellcheck="false" aria-keyshortcuts="/">
+<div class="sort" role="group" aria-label="Sort by">
+<button type="button" data-sort="name" aria-pressed="true">Name</button>
+<button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+</div>
+</div>
+<p id="count" aria-live="polite"><%= @spins.size %> <%= @spins.size == 1 ? "spin" : "spins" %></p>
+<table class="ledger" role="table">
+<thead role="rowgroup">
+<tr role="row"><th role="columnheader" scope="col">Spin</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col">Latest probe</th></tr>
+</thead>
+<tbody id="spins" role="rowgroup">
+<%- @spins.each do |spin| -%>
+<%- probe = spin.latest.probes.first -%>
+<tr role="row">
+<td role="cell">
+<a class="name" href="spins/<%=h spin.name %>/"><%=h spin.name %></a> <span class="version"><%=h spin.latest.version %></span>
+<%- if (description = details_of(spin)[:description]) -%>
+<p class="description"><%=h description %></p>
+<%- end -%>
+</td>
+<td role="cell" class="owner"><%=h spin.owner %></td>
+<td role="cell" class="probed"><%= date(probe) %><%= " #{result(probe)}" if probe && probe.result != "pass" %><%= '<span class="none">none</span>' unless probe %></td>
+</tr>
+<%- end -%>
+</tbody>
+</table>
+<div id="empty" hidden>
+<p>No spin matches <q id="query"></q>.</p>
+<button type="button" id="clear">Clear search</button>
+</div>
