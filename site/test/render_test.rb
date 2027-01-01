@@ -98,6 +98,24 @@ class RenderTest < Minitest::Test
     end
   end
 
+  def test_repository_statistics
+    html = page(spin, stars: 1234567, forks: 0, contributors: 999, last_commit: "2026-12-30")
+    assert_includes html, "<dt>Stars</dt><dd>1,234,567</dd>"
+    assert_includes html, "<dt>Forks</dt><dd>0</dd>"
+    assert_includes html, "<dt>Contributors</dt><dd>999</dd>"
+    assert_includes html, '<dt>Last commit</dt><dd><time datetime="2026-12-30">2026-12-30</time></dd>'
+    refute_includes html, "<dt>Commits</dt>"
+    refute_includes page(spin), 'id="repository"'
+  end
+
+  def test_stars_in_the_list
+    stars = ->(count) { SpinSite::Render.new([spin], { "demo" => { stars: count } }).list_page }
+    assert_includes stars.(1234), '<data value="1234">1,234</data><span class="unit"> stars</span>'
+    assert_includes stars.(1), '<data value="1">1</data><span class="unit"> star</span>'
+    assert_includes stars.(0), '<data value="0">0</data><span class="unit"> stars</span>'
+    assert_includes stars.(nil), '<span aria-hidden="true">–</span><span class="sr-only">unknown</span>'
+  end
+
   def test_list_says_what_this_is
     assert_includes list(spin), 'Packages for <a href="https://github.com/matz/spinel">Spinel</a>, the ahead-of-time Ruby compiler.'
   end

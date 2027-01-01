@@ -132,7 +132,10 @@ button:active { color: var(--accent); }
   text-align: left;
 }
 .ledger td { padding: var(--s2) var(--s4) var(--s2) 0; border-top: 1px solid var(--rule); vertical-align: baseline; }
-.ledger .owner { width: 14rem; }
+.ledger .owner { width: 13rem; }
+.ledger .stars { width: 6rem; padding-right: var(--s8); text-align: right; font-variant-numeric: tabular-nums; }
+.ledger .unit { display: none; }
+.ledger .unknown { color: var(--muted); }
 .ledger .probed { width: 10rem; padding-right: 0; font-variant-numeric: tabular-nums; }
 .ledger time { font-size: 0.875rem; }
 .ledger .name { color: var(--ink); font-size: 1.0625rem; font-weight: 700; text-decoration-color: var(--rule); }
@@ -173,6 +176,9 @@ aside h2 { padding-bottom: var(--s2); border-bottom: 1px solid var(--ink); font-
 aside h2 + .none { padding-top: var(--s2); }
 aside li { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
 .versions .version { font-size: 1rem; }
+.statistics div { display: flex; justify-content: space-between; gap: var(--s4); padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
+.statistics dt { color: var(--muted); }
+.statistics dd { font-variant-numeric: tabular-nums; }
 .ref, .record time, .dependencies { font-size: 0.875rem; }
 .ref, .dependencies span { color: var(--muted); }
 .detail { padding-left: var(--s3); border-left: 1px solid var(--ink); }
@@ -188,11 +194,13 @@ aside li { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
   .sort button { flex: 1; min-height: 44px; }
   .ledger, .ledger tbody { display: block; }
   .ledger thead { display: none; }
-  .ledger tr { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--rule); }
+  .ledger tr { display: flex; flex-wrap: wrap; column-gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--rule); }
   .ledger tr:first-child { border-top: 0; }
   .ledger td { padding: 0; border: 0; }
   .ledger td:first-child { flex: 1 0 100%; max-width: 100%; }
-  .ledger .owner, .ledger .probed { width: auto; color: var(--muted); font-size: 0.875rem; }
+  .ledger .unknown { display: none; }
+  .ledger .unit { display: inline; }
+  .ledger :is(.owner, .stars, .probed) { width: auto; color: var(--muted); font-size: 0.875rem; }
   .ledger .probed::before { content: "probe "; }
   .title { font-size: 1.5rem; }
   .command { grid-template-columns: minmax(0, 1fr); }

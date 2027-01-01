@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     paths: ["site/**", ".github/workflows/site.yml"]
+  # Keeps the repository statistics current without a merge. GitHub pauses
+  # schedules after 60 days without activity in the repository.
+  schedule:
+    - cron: "37 19 * * *"
   workflow_dispatch:
 
 permissions: {}

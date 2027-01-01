@@ -6,16 +6,18 @@
 <div class="sort" role="group" aria-label="Sort by">
 <button type="button" data-sort="name" aria-pressed="true">Name</button>
 <button type="button" data-sort="newest" aria-pressed="false">Newest</button>
+<button type="button" data-sort="stars" aria-pressed="false">Stars</button>
 </div>
 </div>
 <p id="count" aria-live="polite"><%= @spins.size %> <%= @spins.size == 1 ? "spin" : "spins" %></p>
 <table class="ledger" role="table">
 <thead role="rowgroup">
-<tr role="row"><th role="columnheader" scope="col">Spin</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col">Latest probe</th></tr>
+<tr role="row"><th role="columnheader" scope="col">Spin</th><th role="columnheader" scope="col">Owner</th><th role="columnheader" scope="col" class="stars">Stars</th><th role="columnheader" scope="col">Latest probe</th></tr>
 </thead>
 <tbody id="spins" role="rowgroup">
 <%- @spins.each do |spin| -%>
 <%- probe = spin.latest.probes.first -%>
+<%- stars = details_of(spin)[:stars] -%>
 <tr role="row">
 <td role="cell">
 <a class="name" href="spins/<%=h spin.name %>/"><%=h spin.name %></a> <span class="version"><%=h spin.latest.version %></span>
@@ -24,7 +26,12 @@
 <%- end -%>
 </td>
 <td role="cell" class="owner"><%=h spin.owner %></td>
-<td role="cell" class="probed"><%= date(probe) %><%= " #{result(probe)}" if probe && probe.result != "pass" %><%= '<span class="none">none</span>' unless probe %></td>
+<%- if stars -%>
+<td role="cell" class="stars"><data value="<%= stars %>"><%= number(stars) %></data><span class="unit"> <%= stars == 1 ? "star" : "stars" %></span></td>
+<%- else -%>
+<td role="cell" class="stars unknown"><span aria-hidden="true">–</span><span class="sr-only">unknown</span></td>
+<%- end -%>
+<td role="cell" class="probed"><%= date(probe&.date) %><%= " #{result(probe)}" if probe && probe.result != "pass" %><%= '<span class="none">none</span>' unless probe %></td>
 </tr>
 <%- end -%>
 </tbody>

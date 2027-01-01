@@ -22,7 +22,7 @@
 <li>
 <p><strong class="version"><%=h release.version %></strong> <span class="ref">commit <%= commit(spin, release) %></span></p>
 <%- release.probes.each do |probe| -%>
-<p class="record"><%= result(probe) %> <%= date(probe) %><% if probe.spinel %> <span class="ref">spinel <%= spinel_build(probe) %></span><% end %></p>
+<p class="record"><%= result(probe) %> <%= date(probe.date) %><% if probe.spinel %> <span class="ref">spinel <%= spinel_build(probe) %></span><% end %></p>
 <%- if probe.detail -%>
 <p class="detail"><%=h probe.detail %></p>
 <%- end -%>
@@ -34,6 +34,16 @@
 <%- end -%>
 </ol>
 </section>
+<%- if (rows = statistics(details)).any? -%>
+<section aria-labelledby="repository">
+<h2 id="repository">Repository</h2>
+<dl class="statistics">
+<%- rows.each do |label, html| -%>
+<div><dt><%= label %></dt><dd><%= html %></dd></div>
+<%- end -%>
+</dl>
+</section>
+<%- end -%>
 <section aria-labelledby="dependencies">
 <h2 id="dependencies">Dependencies</h2>
 <%- if details[:dependencies].nil? -%>

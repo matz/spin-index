@@ -9,7 +9,8 @@ if ($("q")) {
     const text = (selector) => row.querySelector(selector)?.textContent ?? "";
     return {
       row,
-      date: row.querySelector("time")?.dateTime ?? "",
+      newest: row.querySelector("time")?.dateTime ?? "",
+      stars: Number(row.querySelector("data")?.value ?? -1),
       text: [".name", ".owner", ".description"].map(text).join("\n").toLowerCase(),
     };
   });
@@ -40,10 +41,11 @@ if ($("q")) {
     for (const other of document.querySelectorAll("[data-sort]")) {
       other.setAttribute("aria-pressed", String(other === button));
     }
-    // rows keeps the order by name, which also settles equal dates.
-    const sorted = button.dataset.sort === "name"
+    // rows keeps the order by name, which also settles ties.
+    const key = button.dataset.sort;
+    const sorted = key === "name"
       ? rows
-      : [...rows].sort((a, b) => (a.date < b.date) - (a.date > b.date));
+      : [...rows].sort((a, b) => (a[key] < b[key]) - (a[key] > b[key]));
     body.append(...sorted.map(({ row }) => row));
   };
 

@@ -1,22 +1,27 @@
+require "date"
 require "json"
 require "net/http"
 require "uri"
 require_relative "toml"
 
 module SpinSite
-  # What GitHub knows about a spin's latest release. Anything that cannot be
+  # What GitHub knows about a spin's repository and latest release. Anything that cannot be
   # fetched or understood is nil and leaves a warning.
   class GitHub
     API = "https://api.github.com"
     TIMEOUT = 10
     MAX_REDIRECTS = 3
-    NOTHING = { description: nil, license: nil, dependencies: nil, readme_html: nil }.freeze
+    NOTHING = {
+      description: nil, license: nil, stars: nil, forks: nil, commits: nil, last_commit: nil, contributors: nil,
+      dependencies: nil, readme_html: nil
+    }.freeze
+    JSON_TYPE = "application/vnd.github+json"
 
     HTTP = lambda do |uri, headers|
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: TIMEOUT, read_timeout: TIMEOUT) do |http|
         http.get(uri.request_uri, headers)
       end
-      [response.code.to_i, { "location" => response["location"] }, response.body.to_s]
+      [response.code.to_i, { "location" => response["location"], "link" => response["link"] }, response.body.to_s]
     end
 
     attr_reader :warnings
@@ -33,10 +38,11 @@ module SpinSite
 
       base = "#{API}/repos/#{owner}/#{name}"
       ref = spin.latest.ref
-      about = fetch(base, "application/vnd.github+json") { |body| parse_about(body) } || {}
       {
-        description: about[:description],
-        license: about[:license],
+        **NOTHING,
+        **fetch(base, JSON_TYPE) { |body| parse_about(body) }.to_h,
+        **fetch("#{base}/commits?per_page=1", JSON_TYPE) { |body, link| parse_commits(body, link) }.to_h,
+        contributors: fetch("#{base}/contributors?per_page=1&anon=1", JSON_TYPE) { |body, link| count(parse_list(body), link) },
         dependencies: fetch("#{base}/contents/spin.toml?ref=#{ref}", "application/vnd.github.raw+json") { |body| parse_dependencies(body) },
         readme_html: fetch("#{base}/readme?ref=#{ref}", "application/vnd.github.html+json") { |body| rewrite_links(body, "#{owner}/#{name}", ref) }
       }
@@ -45,8 +51,8 @@ module SpinSite
     private
 
     def fetch(url, accept)
-      body = get(url, accept).dup.force_encoding(Encoding::UTF_8).scrub
-      yield body
+      headers, body = get(url, accept)
+      yield body.dup.force_encoding(Encoding::UTF_8).scrub, headers["link"]
     rescue StandardError => e
       @warnings << "#{url}: #{e.class}: #{e.message}"
       nil
@@ -62,7 +68,7 @@ module SpinSite
         headers["Authorization"] = "Bearer #{@token}" unless @token.empty?
         status, response_headers, body = @http.call(uri, headers)
         case status
-        when 200 then return body
+        when 200 then return response_headers, body
         when 301, 302, 307, 308 then url = response_headers["location"]
         else raise "HTTP #{status}"
         end
@@ -75,8 +81,37 @@ module SpinSite
       raise "unexpected JSON" unless repo.is_a?(Hash)
       license = repo["license"]
       spdx = license["spdx_id"] if license.is_a?(Hash)
-      { description: text(repo["description"]), license: (text(spdx) unless spdx == "NOASSERTION") }
+      {
+        description: text(repo["description"]), license: (text(spdx) unless spdx == "NOASSERTION"),
+        stars: natural(repo["stargazers_count"]), forks: natural(repo["forks_count"])
+      }
     end
+
+    def parse_commits(body, link)
+      list = parse_list(body)
+      { commits: count(list, link), last_commit: commit_date(list.first) }
+    end
+
+    def parse_list(body)
+      list = JSON.parse(body)
+      list.is_a?(Array) ? list : raise("unexpected JSON")
+    end
+
+    # With one entry per page, the last page's number is the number of entries.
+    def count(list, link)
+      return list.size unless link
+      url = link[/<([^>]*)>;\s*rel="last"/, 1] or raise "no last page"
+      Integer(url[/[?&]page=(\d+)/, 1], 10)
+    end
+
+    def commit_date(entry)
+      date = entry.dig("commit", "committer", "date")
+      Date.strptime(date[/\A\d{4}-\d\d-\d\d(?=T)/], "%Y-%m-%d").iso8601
+    rescue TypeError, NoMethodError, Date::Error
+      nil
+    end
+
+    def natural(value) = (value if value.is_a?(Integer) && !value.negative?)
 
     def text(value) = (value if value.is_a?(String) && !value.strip.empty?)
 

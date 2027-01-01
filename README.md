@@ -8,8 +8,9 @@ server; `spin` clones this repo into its cache and resolves
 ## Browsing
 
 <https://matz.github.io/spin-index/> lists every registered spin. It is built
-from this repo on each push to `main`; to build it yourself, run
-`ruby site/build.rb --offline` and serve `site/_out/`.
+from this repo on each push to `main`, and daily to refresh the numbers from
+GitHub; to build it yourself, run `ruby site/build.rb --offline` and serve
+`site/_out/`.
 
 ## Format
 

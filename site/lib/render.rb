@@ -61,8 +61,17 @@ module SpinSite
       url.to_s.match?(%r{\Ahttps://[^\s"'<>]+\z}) ? %(<a href="#{h url}">#{h text}</a>) : h(text)
     end
 
-    def date(probe)
-      probe&.date.to_s.match?(/\A\d{4}-\d\d-\d\d\z/) ? %(<time datetime="#{probe.date}">#{probe.date}</time>) : ""
+    def date(text)
+      text.to_s.match?(/\A\d{4}-\d\d-\d\d\z/) ? %(<time datetime="#{text}">#{text}</time>) : ""
+    end
+
+    def number(count) = count.to_s.gsub(/(?<=\d)(?=(?:\d{3})+\z)/, ",")
+
+    # [label, HTML] for each statistic that is known.
+    def statistics(details)
+      counts = { "Stars" => :stars, "Forks" => :forks, "Commits" => :commits, "Contributors" => :contributors }
+      rows = counts.map { |label, key| [label, number(details[key])] }
+      (rows << ["Last commit", date(details[:last_commit])]).reject { |_, html| html.empty? }
     end
 
     def result(probe)

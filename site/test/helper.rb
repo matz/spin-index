@@ -48,9 +48,12 @@ module SiteHelper
     end
   end
 
-  def realistic_http
+  def realistic_http(seed)
+    stats = seed != 1 # one spin has none
     FakeHTTP.new(
       "/readme" => [200, {}, README],
+      "/commits" => stats ? [200, last_page(seed * 97 + 1), %([{"commit":{"committer":{"date":"2026-12-#{10 + seed % 20}T09:00:00Z"}}}])] : [500, {}, ""],
+      "/contributors" => stats ? [200, last_page(seed + 1), "[{}]"] : [500, {}, ""],
       "/contents/spin.toml" => [200, {}, <<~TOML],
         [package]
         name = "redis"
@@ -63,15 +66,18 @@ module SiteHelper
       TOML
       "/repos/" => [200, {}, JSON.generate(
         description: "Client library for the services that Spinel programs talk to, tested against each release",
-        license: { spdx_id: "MIT" }
+        license: { spdx_id: "MIT" },
+        **(stats ? { stargazers_count: [1204, 0, 1, 38][seed % 4] + seed / 4, forks_count: seed * 3 } : {})
       )]
     )
   end
 
+  def last_page(number) = { "link" => %(<https://api.github.com/x?per_page=1&page=#{number}>; rel="last") }
+
   # Writes a whole site with made-up GitHub answers.
   def write_realistic_site(out, packages = PACKAGES)
     spins, = SpinSite::Index.load(packages)
-    github = SpinSite::GitHub.new(token: nil, http: realistic_http)
-    SpinSite::Render.new(spins, spins.to_h { |s| [s.name, github.details(s)] }).write(out)
+    details = spins.each_with_index.to_h { |s, i| [s.name, SpinSite::GitHub.new(token: nil, http: realistic_http(i)).details(s)] }
+    SpinSite::Render.new(spins, details).write(out)
   end
 end
