@@ -1,14 +1,15 @@
 name: Site
 
 on:
+  # Any change to main, including a fork brought up to date with "Sync fork".
   push:
     branches: [main]
   pull_request:
     paths: ["site/**", ".github/workflows/site.yml"]
-  # Picks up new registrations and current statistics. GitHub pauses schedules
-  # after 60 days without activity in the repository.
+  # Keeps the repository statistics current between changes. GitHub pauses
+  # schedules after 60 days without activity in the repository.
   schedule:
-    - cron: "37 */3 * * *"
+    - cron: "37 19 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -25,13 +26,6 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
-      # The registrations always come from the index itself, so the site can be
-      # published from a fork.
-      - uses: actions/checkout@v6
-        with:
-          repository: matz/spin-index
-          path: index
-          sparse-checkout: packages
       # ubuntu-latest has Ruby 3.2, and the site needs 3.3.
       - uses: ruby/setup-ruby@v1
         with:
@@ -39,7 +33,7 @@ jobs:
       - run: ruby site/test/all.rb
       - run: |
           SITE_URL="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/" \
-            ruby site/build.rb --packages index/packages
+            ruby site/build.rb
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4

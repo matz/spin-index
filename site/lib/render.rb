@@ -24,7 +24,7 @@ module SpinSite
       @site_url = "#{site_url.chomp("/")}/"
     end
 
-    def self.replaceable?(out) = !Dir.exist?(out) || Dir.empty?(out) || File.exist?(File.join(out, MARKER))
+    def self.replaceable?(out) = !File.exist?(out) || Dir.empty?(out) || File.exist?(File.join(out, MARKER))
 
     def write(out)
       raise ArgumentError, "#{out} has other files in it" unless self.class.replaceable?(out)

@@ -8,8 +8,9 @@ server; `spin` clones this repo into its cache and resolves
 ## Browsing
 
 <https://saeki-mototsune.github.io/spin-index/> lists every registered spin. It
-is rebuilt every three hours from `packages/` in matz/spin-index; to build it
-yourself, run `ruby site/build.rb --offline` and serve `site/_out/`.
+is rebuilt whenever that fork's `main` changes, and daily to refresh the numbers
+from GitHub; to build it yourself, run `ruby site/build.rb --offline` and serve
+`site/_out/`.
 
 ## Format
 

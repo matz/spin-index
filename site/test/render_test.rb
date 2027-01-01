@@ -151,6 +151,17 @@ class RenderTest < Minitest::Test
     end
   end
 
+  def test_build_keeps_a_file_at_the_output_path
+    Dir.mktmpdir do |dir|
+      file = File.join(dir, "notes.txt")
+      File.write(file, "keep")
+      _, status = build("--offline", "--packages", PACKAGES, "--out", file)
+      refute status.success?
+      assert_raises(ArgumentError) { SpinSite::Render.new([spin], {}).write(file) }
+      assert_equal "keep", File.read(file)
+    end
+  end
+
   def test_rewriting_removes_the_page_of_a_removed_spin
     Dir.mktmpdir do |out|
       [spin("old"), spin("new")].each { |spin| SpinSite::Render.new([spin], {}).write(out) }
