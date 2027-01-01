@@ -9,6 +9,7 @@ module SpinSite
 
     ROOT = File.expand_path("..", __dir__)
     SITE_URL = "https://matz.github.io/spin-index/"
+    MARKER = ".spin-site" # in every folder this wrote, and so may clean
 
     # Each template becomes a method.
     { layout: "title, summary, root, body", list: "", spin: "spin, details", not_found: "" }.each do |name, parameters|
@@ -23,8 +24,13 @@ module SpinSite
       @site_url = "#{site_url.chomp("/")}/"
     end
 
+    def self.replaceable?(out) = !Dir.exist?(out) || Dir.empty?(out) || File.exist?(File.join(out, MARKER))
+
     def write(out)
+      raise ArgumentError, "#{out} has other files in it" unless self.class.replaceable?(out)
+      FileUtils.rm_rf(out, secure: true)
       FileUtils.mkdir_p(out)
+      FileUtils.touch(File.join(out, MARKER))
       FileUtils.cp_r(File.join(ROOT, "assets"), out)
       write_page(out, "index.html", list_page)
       write_page(out, "404.html", not_found_page)

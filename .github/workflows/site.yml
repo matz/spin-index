@@ -5,10 +5,10 @@ on:
     branches: [main]
   pull_request:
     paths: ["site/**", ".github/workflows/site.yml"]
-  # Keeps the repository statistics current without a merge. GitHub pauses
-  # schedules after 60 days without activity in the repository.
+  # Picks up new registrations and current statistics. GitHub pauses schedules
+  # after 60 days without activity in the repository.
   schedule:
-    - cron: "37 19 * * *"
+    - cron: "37 */3 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -25,12 +25,21 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v6
+      # The registrations always come from the index itself, so the site can be
+      # published from a fork.
+      - uses: actions/checkout@v6
+        with:
+          repository: matz/spin-index
+          path: index
+          sparse-checkout: packages
       # ubuntu-latest has Ruby 3.2, and the site needs 3.3.
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"
       - run: ruby site/test/all.rb
-      - run: ruby site/build.rb
+      - run: |
+          SITE_URL="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/" \
+            ruby site/build.rb --packages index/packages
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4

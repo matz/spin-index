@@ -144,10 +144,17 @@ class RenderTest < Minitest::Test
 
   def test_build_refuses_to_clean_a_foreign_directory
     Dir.mktmpdir do |dir|
-      File.write(File.join(dir, "precious"), "")
+      %w[precious 404.html].each { |name| File.write(File.join(dir, name), "") }
       _, status = build("--offline", "--packages", PACKAGES, "--out", dir)
       refute status.success?
       assert File.exist?(File.join(dir, "precious"))
+    end
+  end
+
+  def test_rewriting_removes_the_page_of_a_removed_spin
+    Dir.mktmpdir do |out|
+      [spin("old"), spin("new")].each { |spin| SpinSite::Render.new([spin], {}).write(out) }
+      assert_equal ["new"], Dir.children(File.join(out, "spins"))
     end
   end
 

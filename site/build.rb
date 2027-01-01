@@ -20,12 +20,11 @@ end.parse!
 spins, warnings = SpinSite::Index.load(packages)
 warnings.each { |message| warning(message) }
 abort "no spins loaded" if spins.empty?
-abort "#{out} has other files in it" unless !Dir.exist?(out) || Dir.empty?(out) || File.exist?(File.join(out, "404.html"))
+abort "#{out} has other files in it" unless SpinSite::Render.replaceable?(out)
 
 github = SpinSite::GitHub.new(token: ENV["GITHUB_TOKEN"])
 details = offline ? {} : spins.to_h { |spin| [spin.name, github.details(spin)] }
 github.warnings.each { |message| warning(message) }
 
-FileUtils.rm_rf(out, secure: true)
 SpinSite::Render.new(spins, details, site_url: ENV["SITE_URL"] || SpinSite::Render::SITE_URL).write(out)
 puts "#{spins.size} spins written to #{out}"
