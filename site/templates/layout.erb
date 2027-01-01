@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https: data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title><%=h title %></title>
+<meta name="description" content="<%=h summary %>">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="<%=h root %>assets/style.css">
+<script src="<%=h root %>assets/app.js" defer></script>
+</head>
+<body>
+<header class="site">
+<a class="home" href="<%=h root %><%= "index.html" if root.empty? %>">spin-index</a>
+<nav aria-label="Project">
+<a href="https://github.com/matz/spin-index#adding-a-package">Add a spin</a>
+<a href="https://github.com/matz/spinel">Spinel</a>
+</nav>
+</header>
+<main>
+<%= body -%>
+</main>
+</body>
+</html>

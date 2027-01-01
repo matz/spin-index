@@ -5,6 +5,13 @@ from package names to their repositories and releases. There is no registry
 server; `spin` clones this repo into its cache and resolves
 `[dependencies] name = "constraint"` entries against it.
 
+## Browsing
+
+<https://saeki-mototsune.github.io/spin-index/> lists every registered spin. It
+is rebuilt whenever that fork's `main` changes, and daily to refresh the numbers
+from GitHub; to build it yourself, run `ruby site/build.rb --offline` and serve
+`site/_out/`.
+
 ## Format
 
 One TOML file per package, `packages/<name>.toml`:

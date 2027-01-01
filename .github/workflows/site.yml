@@ -1,0 +1,76 @@
+name: Site
+
+on:
+  # Any change to main, including a fork brought up to date with "Sync fork".
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["site/**", ".github/workflows/site.yml"]
+  # Keeps the repository statistics current between changes. GitHub pauses
+  # schedules after 60 days without activity in the repository.
+  schedule:
+    - cron: "37 19 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# Builds of main go out in order; any other run has a group of its own.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'pages' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      # ubuntu-latest has Ruby 3.2, and the site needs 3.3.
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - run: ruby site/test/all.rb
+      - run: |
+          SITE_URL="https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/" \
+            ruby site/build.rb
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/_out
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - name: Check that Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          case "$status" in
+            200) echo "enabled=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "::notice::GitHub Pages is not enabled. An admin can choose Settings > Pages > Source: GitHub Actions, then run this workflow again." ;;
+            *) echo "::error::Could not read the Pages settings (HTTP $status)"; exit 1 ;;
+          esac
+
+  deploy:
+    needs: [build, pages]
+    if: needs.pages.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
