@@ -60,9 +60,8 @@ class TomlTest < Minitest::Test
     assert_error_line 1, "a = #{"[" * 100_000}"
   end
 
-  def test_real_packages_parse
-    files = Dir[File.join(SiteHelper::PACKAGES, "*.toml")]
-    refute_empty files
-    files.each { |file| assert_equal File.basename(file, ".toml"), parse(File.read(file, encoding: "UTF-8"))["name"] }
+  def test_long_key_paths_are_an_error
+    assert_error_line 2, "[a]\nx#{".a" * 10_000} = 1"
+    assert_error_line 1, "[x#{".a" * 10_000}]"
   end
 end

@@ -71,7 +71,7 @@ class RenderTest < Minitest::Test
     Dir.mktmpdir do |out|
       write_realistic_site(out)
       pages = Dir[File.join(out, "**/*.html")] - [File.join(out, "404.html")]
-      assert_operator pages.size, :>, 29
+      assert_equal 5, pages.size
       pages.each do |file|
         File.read(file, encoding: "UTF-8").scan(/\s(?:href|src)="([^"]*)"/).flatten.each do |url|
           next if url.match?(/\A(https:|mailto:|data:|#)/)
@@ -98,31 +98,43 @@ class RenderTest < Minitest::Test
     end
   end
 
-  def test_offline_build
+  def test_list_says_what_this_is
+    assert_includes list(spin), 'Packages for <a href="https://github.com/matz/spinel">Spinel</a>, the ahead-of-time Ruby compiler.'
+  end
+
+  def test_offline_build_skips_a_bad_file_and_cleans_old_output
     Dir.mktmpdir do |dir|
-      out = File.join(dir, "out")
+      packages, out = %w[packages out].map { |name| File.join(dir, name) }
+      FileUtils.cp_r(PACKAGES, packages)
+      File.write(File.join(packages, "broken.toml"), "name = oops\n")
       2.times do
-        output, status = build("--offline", "--out", out)
+        output, status = build("--offline", "--packages", packages, "--out", out)
         assert status.success?, output
-        assert_equal Dir[File.join(PACKAGES, "*.toml")].size, Dir[File.join(out, "spins/*/index.html")].size
+        assert_includes output, "warning: broken.toml: skipped"
+        assert_equal %w[jwt redis spinel-http wardite], Dir.children(File.join(out, "spins")).sort
         File.write(File.join(out, "spins/stale"), "")
       end
-      build("--offline", "--out", out)
-      refute File.exist?(File.join(out, "spins/stale"))
+    end
+  end
+
+  def test_build_fails_without_spins
+    Dir.mktmpdir do |dir|
+      _, status = build("--offline", "--packages", dir, "--out", File.join(dir, "out"))
+      refute status.success?
     end
   end
 
   def test_build_refuses_to_clean_a_foreign_directory
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "precious"), "")
-      _, status = build("--offline", "--out", dir)
+      _, status = build("--offline", "--packages", PACKAGES, "--out", dir)
       refute status.success?
       assert File.exist?(File.join(dir, "precious"))
     end
   end
 
   def test_build_fails_when_it_cannot_write
-    _, status = build("--offline", "--out", "/dev/null/out")
+    _, status = build("--offline", "--packages", PACKAGES, "--out", "/dev/null/out")
     refute status.success?
   end
 end

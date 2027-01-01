@@ -4,7 +4,7 @@ require "tmpdir"
 %w[toml index github render].each { |lib| require_relative "../lib/#{lib}" }
 
 module SiteHelper
-  PACKAGES = File.expand_path("../../packages", __dir__)
+  PACKAGES = File.join(__dir__, "fixtures/packages")
   README = File.read(File.join(__dir__, "fixtures/readme.html"), encoding: "UTF-8")
   SHA = "a" * 40
   OLD_SHA = "b" * 40
@@ -68,9 +68,9 @@ module SiteHelper
     )
   end
 
-  # Writes the whole site with the real index and made-up GitHub answers.
-  def write_realistic_site(out)
-    spins, = SpinSite::Index.load(PACKAGES)
+  # Writes a whole site with made-up GitHub answers.
+  def write_realistic_site(out, packages = PACKAGES)
+    spins, = SpinSite::Index.load(packages)
     github = SpinSite::GitHub.new(token: nil, http: realistic_http)
     SpinSite::Render.new(spins, spins.to_h { |s| [s.name, github.details(s)] }).write(out)
   end

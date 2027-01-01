@@ -85,8 +85,9 @@ module SpinSite
       dependencies = Toml.parse(body).fetch("dependencies", {})
       raise "dependencies is not a table" unless dependencies.is_a?(Hash)
       dependencies.transform_values do |spec|
-        next spec.to_s unless spec.is_a?(Hash)
-        %w[path git].find { |kind| spec.key?(kind) } || (spec["version"] || "*").to_s
+        kind = %w[path git].find { |key| spec.key?(key) } if spec.is_a?(Hash)
+        constraint = spec.is_a?(Hash) ? spec["version"] : spec
+        kind || (constraint.is_a?(String) ? constraint : "*")
       end
     end
 

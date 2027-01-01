@@ -1,0 +1,6 @@
+name = "wardite"
+repo = "https://github.com/udzura/wardite"
+
+[[release]]
+version = "1.5.0"
+ref = "0bc2e4a44ff7dc3c1559ef7f0e1a96d50ecc5964"

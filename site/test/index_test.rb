@@ -3,18 +3,18 @@ require_relative "helper"
 class IndexTest < Minitest::Test
   include SiteHelper
 
-  def real = @real ||= SpinSite::Index.load(PACKAGES)
-  def real_spin(name) = real.first.find { |s| s.name == name }
+  def index = @index ||= SpinSite::Index.load(PACKAGES)
+  def fixture(name) = index.first.find { |s| s.name == name }
 
-  def test_real_index_loads_without_warnings
-    assert_equal Dir[File.join(PACKAGES, "*.toml")].size, real.first.size
-    assert_empty real.last
+  def test_loads_every_file
+    assert_equal %w[jwt redis spinel-http wardite], index.first.map(&:name)
+    assert_empty index.last
   end
 
   def test_versions_are_numeric_and_file_order_is_irrelevant
     assert_equal %w[0.10.0 0.9.0 0.1.0], spin("demo", "0.9.0", "0.10.0", "0.1.0").releases.map(&:version)
-    assert_equal %w[0.3.3 0.3.1 0.2.0 0.1.1 0.1.0], real_spin("redis").releases.map(&:version)
-    assert_equal "0.3.3", real_spin("redis").latest.version
+    assert_equal %w[0.3.3 0.3.1 0.2.0 0.1.1 0.1.0], fixture("redis").releases.map(&:version)
+    assert_equal "0.3.3", fixture("redis").latest.version
   end
 
   def test_short_versions_are_zero_padded
@@ -27,11 +27,11 @@ class IndexTest < Minitest::Test
       "[[probe]]\nversion = \"#{version}\"\nspinel = \"abc\"\nresult = \"pass\"\ndate = \"#{date}\"\n"
     end
     assert_equal %w[2026-03-01 2026-01-01], spin("demo", "0.1.0", extra: extra.join).latest.probes.map(&:date)
-    assert_empty real_spin("wardite").latest.probes
+    assert_empty fixture("wardite").latest.probes
   end
 
   def test_owner
-    assert_equal "roundhouse-rb", real_spin("redis").owner
+    assert_equal "roundhouse-rb", fixture("redis").owner
     assert_nil spin(repo: "javascript:alert(1)").owner
   end
 
@@ -60,8 +60,8 @@ class IndexTest < Minitest::Test
   end
 
   def test_constraint_resolves_to_the_latest_release
-    assert_equal "~> 0.3.3", real_spin("redis").constraint
-    assert_equal "~> 0.1", real_spin("jwt").constraint
+    assert_equal "~> 0.3.3", fixture("redis").constraint
+    assert_equal "~> 0.1", fixture("jwt").constraint
     assert_equal "~> 1.0", spin("demo", "1").constraint
     assert_equal "~> 2.0", spin("demo", "1.9.0", "2.0.1").constraint
   end

@@ -53,6 +53,7 @@ module SpinSite
         parts << (@in.scan(/[A-Za-z0-9_-]+/) || string || fail!("expected a key"))
         skip_space
         return parts unless @in.skip(/\./)
+        fail!("key path is too long") if parts.size == MAX_DEPTH
       end
     end
 

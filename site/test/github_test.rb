@@ -63,6 +63,8 @@ class GitHubTest < Minitest::Test
     parse = ->(toml) { details({ "/contents/" => [200, {}, toml] })[:dependencies] }
     assert_equal({}, parse.("[package]\nname = \"x\""))
     assert_nil parse.("dependencies = 1")
+    assert_equal({ "a" => "*", "b" => "*" }, parse.("[dependencies]\na = 1\nb.version.x = 1"))
+    assert_nil parse.("[dependencies]\nx.version#{".a" * 10_000} = 1")
     assert_nil parse.("not toml")
   end
 

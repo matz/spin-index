@@ -96,6 +96,7 @@ button:active { color: var(--accent); }
 .site .home { color: var(--ink); font-weight: 650; }
 
 /* List */
+.intro { margin-top: var(--s2); color: var(--muted); font-size: 0.9375rem; }
 .search {
   display: grid;
   grid-template-columns: 1fr auto;
