@@ -1,0 +1,6 @@
+name = "spin-off"
+repo = "https://github.com/rubyspins/spinoff"
+
+[[release]]
+version = "0.17.3"
+ref = "0d26f5179ed2053f52f3a3d4fa21f7c256215766"
