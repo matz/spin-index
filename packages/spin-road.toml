@@ -1,0 +1,6 @@
+name = "spin-road"
+repo = "https://github.com/rubyspins/spin-road"
+
+[[release]]
+version = "0.20.1"
+ref = "11b5d258d1aeabcafa4e09c748abbd18d67c8405"
